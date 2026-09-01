@@ -1,23 +1,4 @@
-%==========================================
-%
-% SIBGRAPI 2026 paper template
-% Example of IEEEtran.cls
-%
-%==========================================
-
-% *** Authors should verify (and, if needed, correct) their LaTeX system  ***
-% *** with the testflow diagnostic prior to trusting their LaTeX platform ***
-% *** with production work. The IEEE's font choices and paper sizes can   ***
-% *** trigger bugs that do not appear when using other class files.       ***                          ***
-% The testflow support page is at:
-% http://www.michaelshell.org/tex/testflow/
-
 \documentclass[10pt,conference]{IEEEtran}
-
-
-% Some very useful LaTeX packages include:
-% (uncomment the ones you want to load)
-
 
 % *** MISC UTILITY PACKAGES ***
 %
@@ -60,12 +41,6 @@
 % http://www.ctan.org/pkg/cite
 % The documentation is contained in the cite.sty file itself.
 
-\usepackage{multirow}
-\usepackage{booktabs}
-
-
-
-
 % *** GRAPHICS RELATED PACKAGES ***
 %
 \ifCLASSINFOpdf
@@ -86,6 +61,10 @@
   % every instance of \includegraphics
    \DeclareGraphicsExtensions{.eps}
 \fi
+\usepackage{tikz}
+\usepackage{multirow}
+\usepackage{booktabs}
+
 % graphicx was written by David Carlisle and Sebastian Rahtz. It is
 % required if you want graphics, photos, etc. graphicx.sty is already
 % installed on most LaTeX systems. The latest version and documentation
@@ -107,9 +86,6 @@
 % http://www.tug.org/applications/pdftex
 
 
-
-
-
 % *** MATH PACKAGES ***
 %
 \usepackage[cmex10]{amsmath}
@@ -125,9 +101,6 @@
 % http://www.ctan.org/pkg/amsmath
 \usepackage{amsthm}
 \newtheorem{definition}{Definition}
-
-
-
 
 % *** SPECIALIZED LIST PACKAGES ***
 %
@@ -146,9 +119,6 @@
 % algorithmicx.sty package by Szasz Janos:
 % http://www.ctan.org/pkg/algorithmicx
 
-
-
-
 % *** ALIGNMENT PACKAGES ***
 %
 \usepackage{array}
@@ -166,9 +136,6 @@
 % IEEEtran contains the IEEEeqnarray family of commands that can be used to
 % generate multiline equations as well as matrices, tables, etc., of high
 % quality.
-
-
-
 
 % *** SUBFIGURE PACKAGES ***
 \ifCLASSOPTIONcompsoc
@@ -193,9 +160,6 @@
 % The latest version and documentation of subfig.sty can be obtained at:
 % http://www.ctan.org/pkg/subfig
 
-
-
-
 % *** FLOAT PACKAGES ***
 %
 %\usepackage{fixltx2e}
@@ -212,7 +176,6 @@
 % needed.
 % The latest version and documentation can be found at:
 % http://www.ctan.org/pkg/fixltx2e
-
 
 %\usepackage{stfloats}
 % stfloats.sty was written by Sigitas Tolusis. This package gives LaTeX2e
@@ -240,9 +203,6 @@
 % The latest version can be found at:
 % http://www.ctan.org/pkg/dblfloatfix
 
-
-
-
 % *** PDF, URL AND HYPERLINK PACKAGES ***
 %
 \usepackage{url}
@@ -252,15 +212,11 @@
 % http://www.ctan.org/pkg/url
 % Basically, \url{my_url_here}.
 
-
-
-
 % *** Do not adjust lengths that control margins, column widths, etc. ***
 % *** Do not use packages that alter fonts (such as pslatex).         ***
 % There should be no need to do such things with IEEEtran.cls V1.6 and later.
 % (Unless specifically asked to do so by the journal or conference you plan
 % to submit to, of course. )
-
 
 % correct bad hyphenation here
 \hyphenation{op-tical net-works semi-conduc-tor}
@@ -268,8 +224,8 @@
 %------------------------------------------------------------------------- 
 % change the % on next lines to produce the final camera-ready version 
 \newif\iffinal
-\finalfalse
-%\finaltrue
+% \finalfalse
+\finaltrue
 \newcommand{\cmtid}{99999}
 %------------------------------------------------------------------------- 
 
@@ -286,61 +242,43 @@
 % not capitalized unless they are the first or last word of the title.
 % Linebreaks \\ can be used within to get better formatting as desired.
 % Do not put math or special symbols in the title.
-\title{Evaluation of Fine-Tuning Strategies in \\ CNN, ViT and Hybrid Architectures for \\ Medical Image Classification}
-
+\title{A Systematic Characterization of Fine-Tuning Strategies Across CNN, Vision Transformer, and Hybrid Architectures for Medical Image Classification}
 
 % author names and affiliations
 % use a multiple column layout for up to two different
 % affiliations
 
-% \iffinal
+\iffinal
 
-% % author names and affiliations
-% % use a multiple column layout for up to three different
-% % affiliations
-% \author{\IEEEauthorblockN{Michael Shell}
-% \IEEEauthorblockA{School of Electrical and\\Computer Engineering\\
-% Georgia Institute of Technology\\
-% Atlanta, Georgia 30332--0250\\
-% Email: http://www.michaelshell.org/contact.html}
-% \and
-% \IEEEauthorblockN{Homer Simpson}
-% \IEEEauthorblockA{Twentieth Century Fox\\
-% Springfield, USA\\
-% Email: homer@thesimpsons.com}
-% \and
-% \IEEEauthorblockN{James Kirk\\ and Montgomery Scott}
-% \IEEEauthorblockA{Starfleet Academy\\
-% San Francisco, California 96678--2391\\
-% Telephone: (800) 555--1212\\
-% Fax: (888) 555--1212}}
+\author{\IEEEauthorblockN{
+Gabriel M. Brum\IEEEauthorrefmark{1},
+Leandro A. Neves\IEEEauthorrefmark{1},
+Guilherme F. Roberto\IEEEauthorrefmark{1},
+Thiago Pozati\IEEEauthorrefmark{1},
+Domingos L. de Oliveira\IEEEauthorrefmark{2} \textsuperscript{,} \IEEEauthorrefmark{3}, \\
+Adriano B. Silva\IEEEauthorrefmark{3}, 
+Tha\'ina A. A. Tosta\IEEEauthorrefmark{4}, and
+Marcelo Z. do Nascimento\IEEEauthorrefmark{3} 
+}
 
-% % conference papers do not typically use \thanks and this command
-% % is locked out in conference mode. If really needed, such as for
-% % the acknowledgment of grants, issue a \IEEEoverridecommandlockouts
-% % after \documentclass
+\IEEEauthorblockA{\IEEEauthorrefmark{1}Department of Computer Science and Statistics (DCCE)
+São Paulo State University (UNESP), \\São José do Rio Preto, SP, Brazil
+Email: g.brum@unesp.br}
 
-% % for over three affiliations, or if they all won't fit within the width
-% % of the page, use this alternative format:
-% % 
-% %\author{\IEEEauthorblockN{Michael Shell\IEEEauthorrefmark{1},
-% %Homer Simpson\IEEEauthorrefmark{2},
-% %James Kirk\IEEEauthorrefmark{3}, 
-% %Montgomery Scott\IEEEauthorrefmark{3} and
-% %Eldon Tyrell\IEEEauthorrefmark{4}}
-% %\IEEEauthorblockA{\IEEEauthorrefmark{1}School of Electrical and Computer Engineering\\
-% %Georgia Institute of Technology,
-% %Atlanta, Georgia 30332--0250\\ Email: see http://www.michaelshell.org/contact.html}
-% %\IEEEauthorblockA{\IEEEauthorrefmark{2}Twentieth Century Fox, Springfield, USA\\
-% %Email: homer@thesimpsons.com}
-% %\IEEEauthorblockA{\IEEEauthorrefmark{3}Starfleet Academy, San Francisco, California 96678-2391\\
-% %Telephone: (800) 555--1212, Fax: (888) 555--1212}
-% %\IEEEauthorblockA{\IEEEauthorrefmark{4}Tyrell Inc., 123 Replicant Street, Los Angeles, California 90210--4321}}
+\IEEEauthorblockA{\IEEEauthorrefmark{2}Federal Institute of Education, Science and Technology of São Paulo (IFSP), 
+São Paulo, SP, Brazil}
 
-% \else
-%   \author{SIBGRAPI Paper ID: \cmtid \\ }
-%   \linenumbers
-% \fi
+\IEEEauthorblockA{\IEEEauthorrefmark{3}Faculty of Computer Science (FACOM), 
+Federal University of Uberlândia (UFU), Uberlândia, MG, Brazil}
+
+\IEEEauthorblockA{\IEEEauthorrefmark{4}Department of Computing and Mathematics
+University of São Paulo (USP), Ribeirão Preto, SP, Brazil}
+}
+
+\else
+  \author{SIBGRAPI Paper ID: \cmtid \\ }
+  \linenumbers
+\fi
 
 
 % make the title area
@@ -406,5 +344,3 @@
 
 % that's all folks
 \end{document}
-
-

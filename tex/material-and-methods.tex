@@ -1,138 +1,82 @@
 \section{Materials and Methods}
 
-\subsection{Pipeline Overview}
-\label{subsec:pipeline}
-
-Figure~\ref{fig:pipeline} summarizes the overall experimental pipeline
-adopted in this work: each pretrained backbone
-(Section~\ref{subsec:architectures}) is paired with each MedMNIST benchmark
-(Section~\ref{subsec:datasets}) and each fine-tuning strategy
-(Section~\ref{subsec:strategies}), with every combination retrained under
-three random seeds and scored on the held-out test partition
-(Section~\ref{subsec:evaluation}). Unlike most prior work, which fixes the
-adaptation depth a priori, this pipeline treats fine-tuning strategy as an
-explicit, controlled factor within a complete factorial design jointly with
-architecture, dataset, and seed. The following subsections describe each
-stage in detail.
-
-% fig estava aqui
+Figure~\ref{fig:pipeline} summarizes the experimental pipeline: each MedMNIST benchmark (Section~\ref{subsec:datasets}) was paired with each pretrained backbone (Section~\ref{subsec:architectures}) and each fine-tuning strategy (Section~\ref{subsec:strategies}), with every combination retrained under three random seeds and scored on the held-out test partition (Section~\ref{subsec:evaluation}).
 
 \subsection{Datasets and Preprocessing}
 \label{subsec:datasets}
 
-To conduct the experiments, this study employs three benchmarks from the
-MedMNIST v2 collection~\cite{yang2023medmnist}: PathMNIST (9-class colorectal
-histopathology, 107,180 images), BloodMNIST (8-class peripheral blood cell
-microscopy, 17,092 images), and DermaMNIST (7-class dermatoscopic skin
-lesion imaging, 10,015 images, notable for its strong class imbalance).
-Evaluating the three fine-tuning strategies across these complementary
-modalities allows the comparison to be assessed under heterogeneous data
-regimes and difficulty levels. Each benchmark ships with a standardized,
-dataset-specific official train/validation/test split~\cite{yang2023medmnist}
-(PathMNIST's test partition, in particular, is sourced from a different
-clinical center to assess out-of-institution generalization). Rather than
-using the native validation partition directly, the official training
-partition of each dataset is randomly reshuffled per run into 70\% training
-/ 30\% validation subsets, to obtain a consistent ratio across the three
-benchmarks; the official test partition is left untouched and used only
-once, after model selection, to compute final performance metrics. Images,
-originally $28\times28$ pixels, are resized to $224\times224$ and normalized
-using ImageNet~\cite{deng2009imagenet} statistics. Data augmentation
-(random horizontal/vertical flips, $p=0.5$; color jittering) is applied to
-the training subset only; validation and test images are only resized and
-normalized.
+We employed three benchmarks from the MedMNIST v2 collection: PathMNIST (107,180 colorectal histopathology images, 9 classes), BloodMNIST (17,092 peripheral blood cell microscopy images, 8 classes), and DermaMNIST (10,015 dermatoscopic skin lesion images, 7 classes)~\cite{yang2023medmnist}, spanning heterogeneous data regimes and difficulty levels. Images are natively $28\times28$ and were resized to $224\times224$ for compatibility with ImageNet-pretrained backbones. This trades the hardware-constrained motivation of the study for compatibility with ImageNet-scale architectures.
+
+Each benchmark ships with a standardized, dataset-specific official train/validation/test split~\cite{yang2023medmnist}. The official training partition was randomly reshuffled per run into 70\%/30\% training/validation subsets, keeping a consistent ratio across benchmarks. The official test partition was left untouched and used only for final evaluation. Images were normalized using ImageNet statistics~\cite{deng2009imagenet}. Data augmentation, random horizontal/vertical flips with $p=0.5$ and color jittering, was applied to the training subset only.
 
 \subsection{Model Architectures}
 \label{subsec:architectures}
+We selected three architectures spanning distinct feature extraction paradigms, all instantiated through \texttt{timm} and initialized with ImageNet-1K weights. ResNet-18 is a convolutional network relying on local receptive fields and residual connections. ViT-Small/16 is a pure transformer modeling global dependencies via self-attention over $16\times16$ patches. CoAtNet-Nano is a hybrid architecture combining early MBConv stages with later relative-attention transformer blocks~\cite{wightman2019timm, he2016resnet, dosovitskiy2020image, dai2021coatnet}.
 
-To capture diverse feature extraction paradigms, we selected three
-architectures, all instantiated through the \texttt{timm}
-library~\cite{wightman2019timm} and initially loaded with ImageNet-1K
-weights: ResNet-18~\cite{he2016resnet}, a purely convolutional network of 18
-layers organized into four residual stages, which relies on local
-receptive fields and residual connections to extract hierarchical spatial
-features efficiently; ViT-Small/16~\cite{dosovitskiy2020image}, a pure
-transformer that splits the input image into $16\times16$ non-overlapping
-patches, linearly embeds them, and processes the resulting sequence through
-self-attention blocks, allowing every patch to attend to every other patch
-from the first layer and thereby modeling long-range global dependencies
-that convolutional receptive fields only capture in deeper layers; and
-CoAtNet-Nano~\cite{dai2021coatnet}, a hybrid architecture that stacks
-MBConv (depthwise-separable) convolutional blocks in its early, higher
--resolution stages with relative-attention transformer blocks in its later,
-lower-resolution stages, combining the convolutional inductive bias
-(translation equivariance, locality) with the global modeling capacity of
-self-attention~\cite{comparasion_vit_cnn, coatnet_tubercolosis}.
-
-It is worth noting that CoAtNet-Nano is a lighter configuration than the
-CoAtNet-0 variant originally proposed by~\cite{dai2021coatnet}: in the
-\texttt{timm} implementation used here, CoAtNet-Nano has stage widths of
-$(64, 128, 256, 512)$ channels and a depth of $(3, 4, 6, 3)$ blocks per
-stage, against $(96, 192, 384, 768)$ channels and $(2, 3, 7, 2)$ blocks for
-CoAtNet-0, giving CoAtNet-Nano roughly half the parameter count and
-computational cost of CoAtNet-0 while preserving the same alternating
-MBConv-then-attention design. This reduced footprint makes CoAtNet-Nano a
-more appropriate choice for the hardware-constrained deployment scenario
-motivating this study, at the cost of a somewhat lower representational
-capacity than the original CoAtNet-0. All three models are subsequently
-subjected to a continuous spectrum of domain adaptation techniques
-~\cite{pan_yang_transfer}, described next.
+CoAtNet-Nano is a lighter configuration than the original CoAtNet-0, exchanging stage widths of $(64, 128, 256, 512)$ for $(96, 192, 384, 768)$ and depth of $(3, 4, 6, 3)$ for $(2, 3, 7, 2)$ ~\cite{dai2021coatnet}, better suited to hardware-constrained scenarios. All three models were subjected to a continuous spectrum of domain adaptation techniques, described next~\cite{pan_yang_transfer}.
 
 \subsection{Fine-Tuning Strategies}
 \label{subsec:strategies}
 
-At the lower end of computational cost, Linear Probing (LP) freezes the
-entire backbone to optimize only the newly initialized classification head,
-serving as a baseline to assess direct representation transferability
-~\cite{yosinski_transferable}. Progressing in adaptation intensity, Partial
-Fine-Tuning (PFT) unfreezes only the last high-level stage of each backbone
--- \texttt{layer4} for ResNet-18, the last two transformer blocks together
-with the final normalization layer for ViT-Small/16, and the last stage for
-CoAtNet-Nano -- together with the classification head, retaining the
-generalized low-level features that are highly transferable across domains.
-At the upper end, Full Fine-Tuning (FFT) updates all network weights,
-requiring the largest adaptation effort and the largest computational
-budget. This design holds architecture, optimizer, and training budget
-constant across strategies, isolating the effect of the amount of adapted
-capacity on both predictive performance and resource consumption.
-
-\subsection{Training Protocol}
-\label{subsec:training}
-
-The training protocol is standardized across all architectures and strategies,
-employing Cross-Entropy loss and the AdamW~\cite{loshchilov2017decoupled}
-optimizer, restricted to the parameters enabled by each fine-tuning strategy,
-with a learning rate of $1 \times 10^{-3}$, a decoupled weight decay of
-$1 \times 10^{-4}$, and a Cosine Annealing scheduler~\cite{loshchilov2016sgdr}
-($\eta_{\min} = 10^{-6}$). The networks are trained for a maximum of 50 epochs
-with a batch size of 128, incorporating an early stopping mechanism with a
-patience of 5 epochs without validation loss improvement; the weights
-corresponding to the lowest validation loss are restored before the final,
-single evaluation on the test partition. All experiments were implemented in
-PyTorch~\cite{paszke2019pytorch} and executed on a single GPU accessed through
-a remote server, with automatic mixed precision~\cite{micikevicius2018mixed}
-employed throughout to reduce memory footprint and training time. To account
-for stochastic variation arising from weight initialization, data shuffling,
-and augmentation, the full factorial combination of 3 datasets $\times$ 3
-architectures $\times$ 3 fine-tuning strategies was repeated with 3 random
-seeds ($42$, $123$, $2024$), totaling 81 independent training runs.
+At the lower end of computational cost, LP freezes the entire backbone to optimize only the newly initialized classification head, serving as a baseline for direct representation transferability~\cite{yosinski_transferable}. PFT unfreezes the classification head together with the high-level stage of each backbone: layer4 for ResNet-18; the last two transformer blocks plus the final normalization layer for ViT-Small/16; and the last stage for CoAtNet-Nano. At the upper end, FFT updates all network weights, as illustrated in Figure ~\ref{fig:layer_freeze}. Architecture, optimizer, and training budget were held constant across strategies, so the strategies are compared under a fixed learning rate rather than one tuned per adaptation depth. This couples the effect of adapted capacity with the appropriateness of the learning rate for each strategy.
 
 \subsection{Evaluation Metrics and Statistical Analysis}
 \label{subsec:evaluation}
+The analysis covers practical efficiency metrics (mean per-epoch and total training time, per-sample inference latency, peak training/inference VRAM) and clinical efficacy metrics computed with scikit-learn~\cite{pedregosa2011scikit}. Given the criticality of false negatives in healthcare and class imbalance, macro-averaged metrics are prioritized over accuracy: Macro Recall, Macro F1-score, and Macro AUC-ROC (one-vs-rest) are reported alongside overall Accuracy.
 
-The comparative analysis covers two complementary dimensions: practical
-efficiency metrics, such as mean per-epoch training time, total training
-time, per-sample inference latency, and peak GPU memory (VRAM) allocated
-during training and inference; and clinical efficacy metrics, computed with
-scikit-learn~\cite{pedregosa2011scikit}. For the latter, given the
-criticality of false negatives in healthcare and the class imbalance present
-in some of the evaluated datasets, macro-averaged metrics are prioritized
-over accuracy: Macro Recall (Sensitivity) is reported alongside Macro
-F1-score, Macro AUC-ROC (one-vs-rest), and overall Accuracy. To assess
-whether the observed differences in macro F1-score across strategies and
-across architectures were statistically significant rather than attributable
-to seed variance, a one-way analysis of variance (ANOVA) was performed for
-each dataset, followed by Welch's $t$-test~\cite{welch1947} pairwise
-post-hoc comparisons whenever the omnibus ANOVA indicated a significant
-effect ($p < 0.05$).
+To assess whether differences in macro F1-score were statistically significant rather than attributable to seed variance, two complementary one-way ANOVAs were performed on the per-seed macro F1-scores: one fixing each dataset--architecture pair and comparing strategies across seeds, the other fixing each dataset--strategy pair and comparing architectures. Pairwise Welch's $t$-test post-hoc comparisons were performed only for pairs where the omnibus ANOVA was significant ($p<0.05$)~\cite{welch1947}.
 
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\columnwidth]{figures/pipeline.png}
+\caption{Overview of the experimental pipeline. Every combination is retrained under
+three random seeds, yielding 81 independent training runs.}
+\label{fig:pipeline}
+\end{figure}
+
+\begin{figure*}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\tiny]
+\def\arch#1#2#3#4#5#6#7#8#9{%
+\node[font=\small] at (2,2.1) {#1};
+\node[anchor=east] at (-0.15,1.6) {LP};
+\foreach \x/\c/\l [count=\i] in {0/gray!30/#2,1/gray!30/#3,2/gray!30/#4,3/gray!30/#5,4/gray!30/#6,5/orange!45/Head}
+  \draw[fill=\c](\x*0.8,1.4) rectangle ++(0.75,0.4) node[midway]{\l};
+\node[anchor=east] at (-0.15,0.9) {PFT};
+\foreach \x/\c/\l in {0/gray!30/#2,1/gray!30/#3,2/gray!30/#4,3/gray!30/#5,4/blue!30/#6,5/orange!45/Head}
+  \draw[fill=\c](\x*0.8,0.7) rectangle ++(0.75,0.4) node[midway]{\l};
+\node[anchor=east] at (-0.15,0.2) {FFT};
+\foreach \x/\c/\l in {0/blue!30/#2,1/blue!30/#3,2/blue!30/#4,3/blue!30/#5,4/blue!30/#6,5/orange!45/Head}
+  \draw[fill=\c](\x*0.8,0.0) rectangle ++(0.75,0.4) node[midway]{\l};
+}
+\begin{scope}
+\arch{ResNet-18}{Stem}{L1}{L2}{L3}{L4}{}{}{}
+\end{scope}
+\begin{scope}[xshift=6.2cm]
+\arch{ViT-S/16}{Embed}{B1-4}{B5-8}{B9-10}{B11-12}{}{}{}
+\end{scope}
+\begin{scope}[xshift=12.4cm]
+\arch{CoAtNet-Nano}{Stem}{S1}{S2}{S3}{S4}{}{}{}
+\end{scope}
+\draw[fill=gray!30](0,-0.7) rectangle ++(0.3,0.3); \node[anchor=west] at (0.4,-0.55){Frozen};
+\draw[fill=blue!30](1.6,-0.7) rectangle ++(0.3,0.3); \node[anchor=west] at (2.0,-0.55){Trainable backbone};
+\draw[fill=orange!45](4.3,-0.7) rectangle ++(0.3,0.3); \node[anchor=west] at (4.7,-0.55){Trainable head};
+\end{tikzpicture}%
+}
+\caption{Layers frozen versus trainable under LP, PFT, and FFT, for each architecture.}
+\label{fig:layer_freeze}
+\end{figure*}
+
+
+
+\subsection{Training Protocol}
+\label{subsec:training}
+The training protocol was standardized across all architectures and strategies, employing Cross-Entropy loss and the AdamW optimizer, with a learning rate of $1 \times 10^{-3}$, a decoupled weight decay of $1 \times 10^{-4}$, and a Cosine Annealing scheduler ($\eta_{\min} = 10^{-6}$)~\cite{loshchilov2017decoupled, loshchilov2016sgdr}. All architectures use a single linear layer as the classification head, mapping the pooled backbone features directly to the target classes. Training was performed under automatic mixed precision~\cite{micikevicius2018mixed}, for a maximum of 50 epochs  with early stopping (patience = 5) with a batch size of 128. Weights corresponding to the lowest validation loss were restored before the final, single test-partition evaluation. Frozen parameters under LP and PFT have \texttt{requires\_grad=False}, but BatchNorm layers in ResNet-18 remain in training mode and their running statistics continue to update, so we note this as a limitation of the LP/PFT protocol for this architecture. The full factorial combination was repeated with 3 random seeds ($42$, $123$, $2024$), totaling 81 independent training runs~\cite{paszke2019pytorch}.
+
+\subsection{Experimental Setup}
+\label{subsec:setup}
+
+All experiments were conducted on a 13th Gen Intel Core i5-13400F with 64~GB RAM, and an NVIDIA GeForce RTX 4060 Ti (16~GB VRAM). The pipeline was orchestrated using PyTorch ~\cite{paszke2019pytorch} with CUDA support.

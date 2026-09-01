@@ -8,7 +8,7 @@ pdflatex main.tex
 
 rm *.out *.aux *.bbl *.blg *.fdb_latexmk *.fls main.log *.gz
 
-mv main.pdf ../paper/"Evaluation of Fine-Tuning Strategies in CNN, ViT and Hybrid Architectures for Medical Image Classification.pdf"
+mv main.pdf ../paper/"A Systematic Characterization of Fine-Tuning Strategies Across CNN, Vision Transformer, and Hybrid Architectures for Medical Image Classification.pdf"
 
-open ../paper/"Evaluation of Fine-Tuning Strategies in CNN, ViT and Hybrid Architectures for Medical Image Classification.pdf"
+open ../paper/"A Systematic Characterization of Fine-Tuning Strategies Across CNN, Vision Transformer, and Hybrid Architectures for Medical Image Classification.pdf"
 

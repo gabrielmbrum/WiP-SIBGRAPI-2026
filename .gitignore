@@ -1,2 +1,12 @@
 refs/
 .venv/
+
+src/3radares.py
+src/coatnet-T4.ipynb
+src/download_dataset_samples.py
+src/plots.py
+src/radar_plots.py
+src/resnet50-P100.ipynb
+src/scatter.py
+src/vit-doubleT4.ipynb
+

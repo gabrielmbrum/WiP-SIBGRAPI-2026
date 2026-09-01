@@ -1,77 +1,29 @@
 \section{Introduction}
 
-In automated medical image classification, CNNs dominate the literature
-due to their efficacy in extracting local features, while ViTs have
-established themselves through their ability to model global dependencies
-~\cite{comparasion_vit_cnn}. Hybrid CNN-ViT architectures, such as CoAtNet
-~\cite{coatnet_tubercolosis, dai2021coatnet}, combine the strengths of both
-paradigms and have demonstrated superior metrics in diagnostic imaging
-tasks, such as tuberculosis detection in chest X-rays. This progression
-reflects a broader trend in which medical image classification is
-increasingly explored as a decision-support tool across histopathology,
-hematology, and dermatology, each modality imposing its own visual and
-statistical challenges on the underlying model.
+In automated medical image classification, Convolutional Neural Networks (CNNs) and Vision Transformers (ViTs) dominate the literature, with convolutional networks excelling at extracting local features while vision transformers have established themselves through their ability to model global dependencies ~\cite{comparasion_vit_cnn}. Hybrid architectures, such as CoAtNet, combine the strengths of both paradigms and have demonstrated superior metrics in diagnostic imaging tasks, such as gastric tissue and hematology ~\cite{coatnet_tissue_gastric, coatnet_blood}. This evolution is driven by the pursuit of higher reliability in medical diagnosis. However, the gap between the computational costs and the practical techniques required to apply such models as diagnostic support tools in clinical routines is persistent  ~\cite{nguyen2026efficient}.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\columnwidth]{figures/flow.png}
-\caption{Overview of the experimental pipeline. Each of the three backbone
-architectures is paired with each of the three MedMNIST benchmarks and each
-of the three fine-tuning strategies; every combination is retrained under
-three random seeds, yielding 81 independent training runs whose outputs
-feed the evaluation stage.}
-\label{fig:pipeline}
-\end{figure}
+The rising costs of hardware with each new generation of accelerators widen the difference between hype and reality of clinical support systems \cite{cottier2024rising, hype_vs_reality}. Furthermore, information technology environments in clinical laboratories and diagnostic facilities are further limited by legacy systems, interoperability gaps, data drift, and governance barriers, limiting their available hardware infrastructure  ~\cite{ai_architecuture_for_hospital}.
 
-Beyond raw predictive accuracy, however, a clinically deployable model must
-also sustain high sensitivity -- false negatives being disproportionately
-costly -- remain robust to inter-institutional variability (staining
-protocols, acquisition devices, patient population), and fit within real
-hardware constraints, as training and fine-tuning costs keep rising with
-each new generation of accelerators~\cite{cottier2024rising} while hospital
-IT environments are further limited by legacy systems, interoperability
-gaps, \textit{data drift}, and governance barriers
-~\cite{ai_architecuture_for_hospital, hype_vs_reality}. It is therefore a
-model that balances diagnostic sensitivity against a computational
-footprint compatible with modest, often shared, GPU infrastructure.
+Existing literature has begun to address part of this problem, demonstrating that transfer learning from large pretrained datasets is established for reducing data and computational requirements ~\cite{pan_yang_transfer}. However, these works treat fine-tuning depth as an implementation detail rather than as an explicit design variable to be analyzed. Even systematic comparisons of fine-tuning strategies have so far been confined
+to a single architectural family,
+leaving unanswered how the same strategies behave in transformer-based and
+hybrid backbones, and at what computational cost ~\cite{davila2024comparison}. 
+Consequently, this leaves a clear gap, as no controlled comparison currently isolates
+the effect of fine-tuning depth across CNN, ViT, and hybrid architectures.
 
-However, existing comparative and hybrid-architecture studies
-~\cite{comparasion_vit_cnn, coatnet_tubercolosis} largely report accuracy
-under a single, fixed adaptation regime, treating fine-tuning depth as an
-implementation detail rather than an explicit design variable. As a
-consequence, there remains a gap in the literature regarding how much of a
-model's diagnostic performance is attributable to the fine-tuning
-\textit{strategy} itself, independently of the backbone architecture, and
-at what computational cost each strategy is achieved -- a question of
-direct practical relevance for hardware-constrained hospital deployment.
+In this context, fine-tuning has become the standard strategy for adapting pre-trained models to medical image classification \cite{pan_yang_transfer}. Fine-tuning spans a continuum of adaptation strategies, ranging from Linear Probing (LP) to Full Fine-Tuning (FFT), with Partial Fine-Tuning (PFT) representing an intermediate alternative. This work proposes a systematic methodology to characterize the impact of fine-tuning depth on the trade-offs between predictive performance and computational efficiency. The proposed methodology combines a full-factorial experimental design with statistical hypothesis testing to compare LP, PFT, and FFT across convolutional, transformer-based, and hybrid architectures using multiple medical imaging benchmarks.
 
-In this context, the \textit{fine-tuning} of models pre-trained on large
-generic datasets enters as the natural lever to close this gap. Fine-tuning
-has consolidated itself as an indispensable strategy for reducing reliance
-on annotated data and accelerating convergence~\cite{pan_yang_transfer}, and
-it operates on a spectrum: from \textit{Linear Probing} (frozen backbone) to
-\textit{Full Fine-Tuning} (all weights unfrozen), passing through partial
-fine-tuning, and extending further into \textit{Parameter-Efficient
-Fine-Tuning} (PEFT) techniques such as LoRA~\cite{hu_lora}. This work
-isolates fine-tuning depth as an explicit, controlled experimental factor,
-evaluating Linear Probing, Partial Fine-Tuning, and Full Fine-Tuning across
-three representative architectural families -- a CNN, a pure ViT, and a
-CNN-ViT hybrid -- and three medical imaging benchmarks, through a complete
-factorial experimental design.
+The main contributions of this work are:
 
-The main contributions of this work are threefold. First, we show that
-Partial Fine-Tuning consistently offers the best accuracy-per-compute
-trade-off among the three strategies, recovering most of the performance
-gain of Full Fine-Tuning at a small fraction of its memory and time cost, a
-result validated through statistical significance testing. Second, we show
-that the benefit of increasing fine-tuning depth is architecture-dependent
-and, in at least one case, non-monotonic -- full fine-tuning of the pure
-ViT was found to significantly \textit{degrade} performance relative to
-partial fine-tuning on one of the benchmarks, indicating that deeper
-adaptation is not universally beneficial. Third, we show that class
-imbalance, rather than architecture or fine-tuning depth, is the dominant
-bottleneck on the most imbalanced benchmark evaluated, underscoring that
-fine-tuning strategy alone cannot substitute for imbalance-aware training
-in clinically realistic settings. Together, these findings provide concrete,
-statistically grounded guidance for selecting a fine-tuning strategy under
-the hardware constraints typical of hospital environments.
+\begin{itemize}
+
+\item We propose a systematic methodology for characterizing the impact of fine-tuning depth on predictive performance and computational efficiency across convolutional, transformer-based, and hybrid architectures;
+
+\item We demonstrate that Partial Fine-Tuning consistently provides the best accuracy-per-compute trade-off, recovering most of the predictive performance of Full Fine-Tuning at substantially lower computational cost;
+
+\item We show that the effectiveness of fine-tuning depth is architecture-dependent, while class imbalance remains the dominant performance bottleneck on highly imbalanced datasets.
+
+\end{itemize}
+
+
+% Together, these findings provide concrete, statistically grounded guidance for selecting a fine-tuning strategy under the hardware constraints typical of hospital environments.
