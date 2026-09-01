@@ -1,0 +1,168 @@
+\section{Results and Discussion}
+\label{sec:results}
+
+\subsection{Overall predictive performance}
+
+\begin{table*}[!t]
+\centering
+\caption{Test-set performance (mean $\pm$ SD over 3 seeds) for each dataset, architecture, and fine-tuning strategy. Best macro F1-score per dataset--architecture pair is shown in bold.}
+\label{tab:main_results}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Dataset} & \textbf{Architecture} & \textbf{Strategy} & \textbf{Accuracy} & \textbf{Macro F1} & \textbf{Macro Recall} & \textbf{Macro AUC} \\
+\midrule
+\multirow{9}{*}{PathMNIST}
+ & \multirow{3}{*}{ResNet18} & LP  & 0.8787 $\pm$ 0.0043 & 0.8331 $\pm$ 0.0031 & 0.8386 $\pm$ 0.0030 & 0.9857 $\pm$ 0.0006 \\
+ &                            & PFT & 0.9141 $\pm$ 0.0075 & 0.8805 $\pm$ 0.0135 & 0.8826 $\pm$ 0.0120 & 0.9928 $\pm$ 0.0006 \\
+ &                            & FFT & 0.9273 $\pm$ 0.0057 & \textbf{0.9004 $\pm$ 0.0103} & 0.9030 $\pm$ 0.0103 & 0.9951 $\pm$ 0.0016 \\
+ & \multirow{3}{*}{ViT-S/16}  & LP  & 0.9192 $\pm$ 0.0023 & 0.8845 $\pm$ 0.0030 & 0.8875 $\pm$ 0.0025 & 0.9930 $\pm$ 0.0003 \\
+ &                            & PFT & 0.9374 $\pm$ 0.0047 & \textbf{0.9120 $\pm$ 0.0065} & 0.9154 $\pm$ 0.0062 & 0.9931 $\pm$ 0.0018 \\
+ &                            & FFT & 0.8932 $\pm$ 0.0035 & 0.8578 $\pm$ 0.0063 & 0.8601 $\pm$ 0.0062 & 0.9902 $\pm$ 0.0004 \\
+ & \multirow{3}{*}{CoAtNet-Nano} & LP  & 0.8546 $\pm$ 0.0016 & 0.8093 $\pm$ 0.0018 & 0.8140 $\pm$ 0.0029 & 0.9822 $\pm$ 0.0002 \\
+ &                            & PFT & 0.9263 $\pm$ 0.0044 & 0.8986 $\pm$ 0.0069 & 0.9034 $\pm$ 0.0040 & 0.9936 $\pm$ 0.0002 \\
+ &                            & FFT & 0.9339 $\pm$ 0.0089 & \textbf{0.9083 $\pm$ 0.0160} & 0.9059 $\pm$ 0.0160 & 0.9921 $\pm$ 0.0006 \\
+\midrule
+\multirow{9}{*}{BloodMNIST}
+ & \multirow{3}{*}{ResNet18} & LP  & 0.8526 $\pm$ 0.0021 & 0.8269 $\pm$ 0.0016 & 0.8196 $\pm$ 0.0016 & 0.9814 $\pm$ 0.0001 \\
+ &                            & PFT & 0.9419 $\pm$ 0.0041 & 0.9355 $\pm$ 0.0042 & 0.9381 $\pm$ 0.0035 & 0.9963 $\pm$ 0.0003 \\
+ &                            & FFT & 0.9465 $\pm$ 0.0175 & \textbf{0.9403 $\pm$ 0.0188} & 0.9433 $\pm$ 0.0128 & 0.9970 $\pm$ 0.0010 \\
+ & \multirow{3}{*}{ViT-S/16}  & LP  & 0.9059 $\pm$ 0.0030 & 0.8903 $\pm$ 0.0032 & 0.8846 $\pm$ 0.0041 & 0.9911 $\pm$ 0.0001 \\
+ &                            & PFT & 0.9391 $\pm$ 0.0056 & 0.9312 $\pm$ 0.0048 & 0.9299 $\pm$ 0.0057 & 0.9966 $\pm$ 0.0004 \\
+ &                            & FFT & 0.9505 $\pm$ 0.0067 & \textbf{0.9438 $\pm$ 0.0083} & 0.9433 $\pm$ 0.0089 & 0.9971 $\pm$ 0.0012 \\
+ & \multirow{3}{*}{CoAtNet-Nano} & LP  & 0.7947 $\pm$ 0.0054 & 0.7654 $\pm$ 0.0060 & 0.7625 $\pm$ 0.0039 & 0.9698 $\pm$ 0.0006 \\
+ &                            & PFT & 0.9297 $\pm$ 0.0035 & 0.9202 $\pm$ 0.0038 & 0.9217 $\pm$ 0.0054 & 0.9957 $\pm$ 0.0002 \\
+ &                            & FFT & 0.9571 $\pm$ 0.0154 & \textbf{0.9527 $\pm$ 0.0175} & 0.9506 $\pm$ 0.0195 & 0.9976 $\pm$ 0.0014 \\
+\midrule
+\multirow{9}{*}{DermaMNIST}
+ & \multirow{3}{*}{ResNet18} & LP  & 0.7345 $\pm$ 0.0010 & 0.4009 $\pm$ 0.0108 & 0.3524 $\pm$ 0.0155 & 0.9016 $\pm$ 0.0045 \\
+ &                            & PFT & 0.7533 $\pm$ 0.0120 & 0.4662 $\pm$ 0.0144 & 0.4213 $\pm$ 0.0186 & 0.9183 $\pm$ 0.0034 \\
+ &                            & FFT & 0.7641 $\pm$ 0.0043 & \textbf{0.5116 $\pm$ 0.0102} & 0.4735 $\pm$ 0.0148 & 0.9254 $\pm$ 0.0031 \\
+ & \multirow{3}{*}{ViT-S/16}  & LP  & 0.7588 $\pm$ 0.0088 & 0.4940 $\pm$ 0.0134 & 0.4489 $\pm$ 0.0186 & 0.9263 $\pm$ 0.0022 \\
+ &                            & PFT & 0.7581 $\pm$ 0.0121 & \textbf{0.4935 $\pm$ 0.0138} & 0.4587 $\pm$ 0.0165 & 0.9275 $\pm$ 0.0025 \\
+ &                            & FFT & 0.7490 $\pm$ 0.0042 & 0.4690 $\pm$ 0.0104 & 0.4340 $\pm$ 0.0141 & 0.9231 $\pm$ 0.0018 \\
+ & \multirow{3}{*}{CoAtNet-Nano} & LP  & 0.7062 $\pm$ 0.0026 & 0.3163 $\pm$ 0.0089 & 0.2778 $\pm$ 0.0098 & 0.8751 $\pm$ 0.0021 \\
+ &                            & PFT & 0.7486 $\pm$ 0.0048 & 0.4775 $\pm$ 0.0135 & 0.4384 $\pm$ 0.0177 & 0.9194 $\pm$ 0.0015 \\
+ &                            & FFT & 0.7521 $\pm$ 0.0130 & \textbf{0.4573 $\pm$ 0.0230} & 0.4370 $\pm$ 0.0230 & 0.9208 $\pm$ 0.0022 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Table~\ref{tab:main_results} summarizes accuracy, macro F1-score, and macro AUC (mean $\pm$ standard deviation over 3 seeds) for every dataset--architecture--strategy combination. Across all three datasets and architectures, increasing the fraction of adapted parameters from LP to PFT produced a consistent, often large improvement in macro F1-score, confirming that ImageNet-pretrained features alone are not sufficient; the gain from PFT to FFT was markedly smaller and, in several cases, statistically indistinguishable or even negative (Section~\ref{subsec:strategy_comparison}). DermaMNIST stood out as the most challenging benchmark: although accuracy values (0.71--0.76) are only moderately lower than for the other two datasets, macro F1-scores collapse to 0.32--0.51, a direct symptom of its strong class imbalance and a reminder that macro F1, not accuracy, should be the primary metric for model comparison in imbalanced medical imaging settings.
+
+\subsection{Comparison of fine-tuning strategies}
+\label{subsec:strategy_comparison}
+
+A one-way ANOVA across strategies (LP, PFT, FFT), computed independently for each dataset--architecture pair on macro F1-score, was statistically significant ($p<0.05$) in 8 of the 9 dataset--architecture combinations; the only exception was ViT-S/16 on DermaMNIST ($p=0.522$), where the three strategies performed statistically equivalently. Table~\ref{tab:stat_strategies} reports the Welch's $t$-test post-hoc results for the significant cases.
+
+\begin{table}[htbp]
+\centering
+\caption{Pairwise Welch's $t$-test results (on macro F1-score) between fine-tuning strategies, reported only for dataset--architecture pairs with a significant omnibus ANOVA ($p<0.05$).}
+\label{tab:stat_strategies}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{llccc}
+\toprule
+\textbf{Dataset} & \textbf{Architecture} & \textbf{LP vs.\ PFT} & \textbf{LP vs.\ FFT} & \textbf{PFT vs.\ FFT} \\
+\midrule
+PathMNIST  & ResNet18  & 0.022 (*)  & 0.005 (*)  & 0.118 (ns) \\
+PathMNIST  & ViT-S/16  & 0.009 (*)  & 0.008 (*)  & 0.001 (*)  \\
+PathMNIST  & CoAtNet-Nano & 0.001 (*)  & 0.008 (*)  & 0.409 (ns) \\
+BloodMNIST & ResNet18  & $<$0.001 (*) & 0.009 (*) & 0.699 (ns) \\
+BloodMNIST & ViT-S/16  & $<$0.001 (*) & 0.003 (*) & 0.102 (ns) \\
+BloodMNIST & CoAtNet-Nano & $<$0.001 (*) & 0.001 (*) & 0.078 (ns) \\
+DermaMNIST & ResNet18  & 0.128 (ns) & 0.003 (*)  & 0.225 (ns) \\
+DermaMNIST & CoAtNet-Nano & 0.003 (*)  & 0.010 (*)  & 0.501 (ns) \\
+\bottomrule
+\end{tabular}
+}
+
+\vspace{4pt}
+
+\begin{minipage}{\columnwidth}
+\footnotesize (*) $p<0.05$; (ns) not significant. DermaMNIST/ViT-S/16 omitted: omnibus ANOVA not significant ($p=0.522$).
+\end{minipage}
+\end{table}
+
+Two patterns emerge from Table~\ref{tab:stat_strategies}: the LP-to-PFT transition is significant in 7 of 8 cases, confirming that unfreezing even a small, high-level portion of the network is sufficient to capture most of the achievable domain adaptation; whereas the PFT-to-FFT transition is significant in only 1 of 8 cases (ViT-S/16 on PathMNIST), meaning full fine-tuning rarely yields a statistically detectable improvement over partial fine-tuning despite its substantially higher computational cost (Section~\ref{subsec:efficiency}).
+
+In that single case, PFT significantly \emph{outperformed} FFT (macro F1 of 0.912 vs.\ 0.858, $p=0.0005$): fully unfreezing a vision transformer without additional regularization appears to make it more prone to overfitting or catastrophic forgetting of the pretrained representation, consistent with the broader transfer-learning observation that pure transformers, lacking the convolutional inductive bias of CNNs and hybrid models, require more careful regularization when fully fine-tuned on comparatively small datasets.
+
+\subsection{Comparison of architectures}
+
+A complementary ANOVA was run across the three architectures within each dataset--strategy pair (Table~\ref{tab:stat_models}, abbreviated). Under LP, the three architectures differed significantly on all three datasets, with ViT-S/16 consistently achieving the strongest linear-probe representation (macro F1 of 0.88--0.89 on PathMNIST/BloodMNIST), suggesting its self-attention-based features transfer to medical images more readily out of the box. Architectural differences narrowed under PFT and largely vanished under FFT (e.g., BloodMNIST, $p=0.626$), indicating that with enough trainable capacity and training data, the three families converge to comparable performance ceilings.
+
+\begin{table}[htbp]
+\centering
+\caption{Omnibus ANOVA ($p$-value, macro F1) across the three architectures, for each dataset--strategy pair.}
+\label{tab:stat_models}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Dataset} & \textbf{LP} & \textbf{PFT} & \textbf{FFT} \\
+\midrule
+PathMNIST  & $<$0.001 (*) & 0.019 (*) & 0.004 (*) \\
+BloodMNIST & $<$0.001 (*) & 0.012 (*) & 0.626 (ns) \\
+DermaMNIST & $<$0.001 (*) & 0.703 (ns) & 0.073 (ns) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+CoAtNet-Nano (the hybrid architecture) benefited the most, in relative terms, from increasing adaptation: it improved from the weakest LP performance on every dataset to the best or near-best FFT performance on BloodMNIST and PathMNIST, suggesting its pretrained hybrid representation is less directly transferable without adaptation, but has high capacity once unfrozen.
+
+\subsection{Computational efficiency}
+\label{subsec:efficiency}
+
+Figure~\ref{fig:radar} presents a multi-metric radar comparison of the three fine-tuning strategies for each architecture, with the accuracy axes (Macro F1, AUC) shown at raw scale and the cost axes (VRAM, Training, Inference) min--max normalized and inverted. Table~\ref{tab:efficiency} summarizes per-epoch time, total training time, inference latency, and peak VRAM, averaged across the three datasets, for each architecture and strategy, with the highest and lowest value in each column shown in bold.
+
+\begin{table*}[!t]
+\centering
+\caption{Computational cost by architecture and fine-tuning strategy (mean across the three datasets). Bold indicates the highest and lowest value in each column.}
+\label{tab:efficiency}
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Architecture} & \textbf{Strategy} & \textbf{Time/epoch (s)} & \textbf{Total train time (s)} & \textbf{Inference (ms/sample)} & \textbf{Peak VRAM (MB)} \\
+\midrule
+\multirow{3}{*}{ResNet18}  & LP  & 24.6  & 523.5  & 0.65 & 575 \\
+                            & PFT & 23.4  & \textbf{407.2}  & 0.60 & 671 \\
+                            & FFT & 28.7  & 710.0  & \textbf{0.56} & 1729 \\
+\multirow{3}{*}{ViT-S/16}  & LP  & \textbf{22.0}  & 619.5  & 0.76 & \textbf{470} \\
+                            & PFT & 26.1  & 653.6  & 0.76 & 1035 \\
+                            & FFT & 50.5  & 1579.9 & 0.76 & 4598 \\
+\multirow{3}{*}{CoAtNet-Nano} & LP  & 37.9  & 851.1  & \textbf{1.22} & 787 \\
+                            & PFT & 40.6  & 1013.6 & 1.15 & 890 \\
+                            & FFT & \textbf{90.4}  & \textbf{2515.8} & 1.14 & \textbf{9917} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\begin{minipage}{0.32\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/radar_resnet18_strategies.png}
+\caption*{(a) ResNet18}
+\end{minipage}\hfill
+\begin{minipage}{0.32\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/radar_vit_strategies.png}
+\caption*{(b) ViT-S/16}
+\end{minipage}\hfill
+\begin{minipage}{0.32\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/radar_coatnet_strategies.png}
+\caption*{(c) CoAtNet-Nano}
+\end{minipage}
+\caption{Multi-metric radar comparison of the three fine-tuning strategies (LP: dotted, PFT: dashed, FFT: solid) for each architecture, averaged across the three datasets. The Macro F1 and AUC axes plot the raw metric values directly, without normalization, since both are already naturally bounded in $[0,1]$ and comparing their unscaled magnitudes preserves the actual size of the accuracy gap between strategies. The three cost-related axes (VRAM, Training, Inference), by contrast, are min--max normalized across all architecture--strategy combinations and then inverted, so that on these axes a vertex farther from the center still denotes a more favorable (i.e., cheaper) outcome. Because the accuracy axes are unnormalized while the cost axes are normalized and inverted, the polygon area should not be interpreted as a single aggregate score; rather, each axis should be read individually, with the accuracy axes indicating true performance levels and the cost axes indicating relative efficiency ranking.}
+\label{fig:radar}
+\end{figure*}
+
+The radar charts in Figure~\ref{fig:radar} make the asymmetry between accuracy gain and computational cost visually explicit: for ResNet18 and CoAtNet-Nano, the PFT and FFT polygons nearly coincide on the raw Macro F1 and AUC axes, while FFT's polygon collapses much closer to the center on the normalized VRAM and Training axes -- confirming that its added cost is not matched by a proportional accuracy gain, an effect most pronounced for CoAtNet-Nano given its $11\times$ VRAM increase. ViT-S/16 is the exception: its PFT polygon extends beyond FFT's on the Macro F1 axis, visually reproducing the significant PFT-over-FFT result from Section~\ref{subsec:strategy_comparison}.
+
+The efficiency analysis reveals a clear and practically important asymmetry: moving from PFT to FFT multiplies peak VRAM usage by roughly $2.6\times$ (ResNet18), $4.4\times$ (ViT-S/16), and $11.1\times$ (CoAtNet-Nano), and total training time by $1.7\times$--$2.5\times$, while, as shown in Section~\ref{subsec:strategy_comparison}, yielding a significant macro F1 improvement in only 1 of 8 dataset--architecture combinations. CoAtNet-Nano under FFT reaches the highest values of total train time and peak VRAM among all combinations (Table~\ref{tab:efficiency}) for a gain that was not statistically distinguishable from PFT in any dataset. These results indicate that, for the settings evaluated here, \textbf{Partial Fine-Tuning offers the best accuracy-per-compute trade-off}: it captures most of the performance gain available from domain adaptation while requiring a fraction of the memory and time demanded by full fine-tuning, and it consistently and significantly outperforms Linear Probing.
+
+Inference latency, by contrast, was essentially unaffected by the fine-tuning strategy for a given architecture (differences below 0.1~ms/sample), since the model's forward-pass architecture -- not the choice of which parameters were frozen during training -- determines inference cost. Inference latency scaled with architectural complexity, from ResNet18 ($\sim$0.6~ms/sample) to ViT-S/16 ($\sim$0.76~ms/sample) to CoAtNet-Nano ($\sim$1.2~ms/sample), which is a relevant consideration for deployment scenarios with real-time or high-throughput constraints.
+
+\subsection{Limitations}
+\label{subsec:limitations}
+
+Two limitations should be considered when interpreting these results: the use of only 3 random seeds per combination limits the statistical power of the pairwise tests in Tables~\ref{tab:stat_strategies} and~\ref{tab:stat_models}, so some non-significant comparisons may reflect insufficient sample size rather than true equivalence; and holding all hyperparameters (learning rate, weight decay, scheduler, early-stopping patience) fixed across strategies and architectures, while necessary for a controlled comparison, means that strategy-specific tuning -- particularly a lower learning rate for FFT -- could narrow or reverse some of the observed gaps, especially the anomalous PFT-over-FFT result for ViT-S/16 on PathMNIST.

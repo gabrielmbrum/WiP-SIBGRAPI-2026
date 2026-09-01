@@ -1,0 +1,138 @@
+\section{Materials and Methods}
+
+\subsection{Pipeline Overview}
+\label{subsec:pipeline}
+
+Figure~\ref{fig:pipeline} summarizes the overall experimental pipeline
+adopted in this work: each pretrained backbone
+(Section~\ref{subsec:architectures}) is paired with each MedMNIST benchmark
+(Section~\ref{subsec:datasets}) and each fine-tuning strategy
+(Section~\ref{subsec:strategies}), with every combination retrained under
+three random seeds and scored on the held-out test partition
+(Section~\ref{subsec:evaluation}). Unlike most prior work, which fixes the
+adaptation depth a priori, this pipeline treats fine-tuning strategy as an
+explicit, controlled factor within a complete factorial design jointly with
+architecture, dataset, and seed. The following subsections describe each
+stage in detail.
+
+% fig estava aqui
+
+\subsection{Datasets and Preprocessing}
+\label{subsec:datasets}
+
+To conduct the experiments, this study employs three benchmarks from the
+MedMNIST v2 collection~\cite{yang2023medmnist}: PathMNIST (9-class colorectal
+histopathology, 107,180 images), BloodMNIST (8-class peripheral blood cell
+microscopy, 17,092 images), and DermaMNIST (7-class dermatoscopic skin
+lesion imaging, 10,015 images, notable for its strong class imbalance).
+Evaluating the three fine-tuning strategies across these complementary
+modalities allows the comparison to be assessed under heterogeneous data
+regimes and difficulty levels. Each benchmark ships with a standardized,
+dataset-specific official train/validation/test split~\cite{yang2023medmnist}
+(PathMNIST's test partition, in particular, is sourced from a different
+clinical center to assess out-of-institution generalization). Rather than
+using the native validation partition directly, the official training
+partition of each dataset is randomly reshuffled per run into 70\% training
+/ 30\% validation subsets, to obtain a consistent ratio across the three
+benchmarks; the official test partition is left untouched and used only
+once, after model selection, to compute final performance metrics. Images,
+originally $28\times28$ pixels, are resized to $224\times224$ and normalized
+using ImageNet~\cite{deng2009imagenet} statistics. Data augmentation
+(random horizontal/vertical flips, $p=0.5$; color jittering) is applied to
+the training subset only; validation and test images are only resized and
+normalized.
+
+\subsection{Model Architectures}
+\label{subsec:architectures}
+
+To capture diverse feature extraction paradigms, we selected three
+architectures, all instantiated through the \texttt{timm}
+library~\cite{wightman2019timm} and initially loaded with ImageNet-1K
+weights: ResNet-18~\cite{he2016resnet}, a purely convolutional network of 18
+layers organized into four residual stages, which relies on local
+receptive fields and residual connections to extract hierarchical spatial
+features efficiently; ViT-Small/16~\cite{dosovitskiy2020image}, a pure
+transformer that splits the input image into $16\times16$ non-overlapping
+patches, linearly embeds them, and processes the resulting sequence through
+self-attention blocks, allowing every patch to attend to every other patch
+from the first layer and thereby modeling long-range global dependencies
+that convolutional receptive fields only capture in deeper layers; and
+CoAtNet-Nano~\cite{dai2021coatnet}, a hybrid architecture that stacks
+MBConv (depthwise-separable) convolutional blocks in its early, higher
+-resolution stages with relative-attention transformer blocks in its later,
+lower-resolution stages, combining the convolutional inductive bias
+(translation equivariance, locality) with the global modeling capacity of
+self-attention~\cite{comparasion_vit_cnn, coatnet_tubercolosis}.
+
+It is worth noting that CoAtNet-Nano is a lighter configuration than the
+CoAtNet-0 variant originally proposed by~\cite{dai2021coatnet}: in the
+\texttt{timm} implementation used here, CoAtNet-Nano has stage widths of
+$(64, 128, 256, 512)$ channels and a depth of $(3, 4, 6, 3)$ blocks per
+stage, against $(96, 192, 384, 768)$ channels and $(2, 3, 7, 2)$ blocks for
+CoAtNet-0, giving CoAtNet-Nano roughly half the parameter count and
+computational cost of CoAtNet-0 while preserving the same alternating
+MBConv-then-attention design. This reduced footprint makes CoAtNet-Nano a
+more appropriate choice for the hardware-constrained deployment scenario
+motivating this study, at the cost of a somewhat lower representational
+capacity than the original CoAtNet-0. All three models are subsequently
+subjected to a continuous spectrum of domain adaptation techniques
+~\cite{pan_yang_transfer}, described next.
+
+\subsection{Fine-Tuning Strategies}
+\label{subsec:strategies}
+
+At the lower end of computational cost, Linear Probing (LP) freezes the
+entire backbone to optimize only the newly initialized classification head,
+serving as a baseline to assess direct representation transferability
+~\cite{yosinski_transferable}. Progressing in adaptation intensity, Partial
+Fine-Tuning (PFT) unfreezes only the last high-level stage of each backbone
+-- \texttt{layer4} for ResNet-18, the last two transformer blocks together
+with the final normalization layer for ViT-Small/16, and the last stage for
+CoAtNet-Nano -- together with the classification head, retaining the
+generalized low-level features that are highly transferable across domains.
+At the upper end, Full Fine-Tuning (FFT) updates all network weights,
+requiring the largest adaptation effort and the largest computational
+budget. This design holds architecture, optimizer, and training budget
+constant across strategies, isolating the effect of the amount of adapted
+capacity on both predictive performance and resource consumption.
+
+\subsection{Training Protocol}
+\label{subsec:training}
+
+The training protocol is standardized across all architectures and strategies,
+employing Cross-Entropy loss and the AdamW~\cite{loshchilov2017decoupled}
+optimizer, restricted to the parameters enabled by each fine-tuning strategy,
+with a learning rate of $1 \times 10^{-3}$, a decoupled weight decay of
+$1 \times 10^{-4}$, and a Cosine Annealing scheduler~\cite{loshchilov2016sgdr}
+($\eta_{\min} = 10^{-6}$). The networks are trained for a maximum of 50 epochs
+with a batch size of 128, incorporating an early stopping mechanism with a
+patience of 5 epochs without validation loss improvement; the weights
+corresponding to the lowest validation loss are restored before the final,
+single evaluation on the test partition. All experiments were implemented in
+PyTorch~\cite{paszke2019pytorch} and executed on a single GPU accessed through
+a remote server, with automatic mixed precision~\cite{micikevicius2018mixed}
+employed throughout to reduce memory footprint and training time. To account
+for stochastic variation arising from weight initialization, data shuffling,
+and augmentation, the full factorial combination of 3 datasets $\times$ 3
+architectures $\times$ 3 fine-tuning strategies was repeated with 3 random
+seeds ($42$, $123$, $2024$), totaling 81 independent training runs.
+
+\subsection{Evaluation Metrics and Statistical Analysis}
+\label{subsec:evaluation}
+
+The comparative analysis covers two complementary dimensions: practical
+efficiency metrics, such as mean per-epoch training time, total training
+time, per-sample inference latency, and peak GPU memory (VRAM) allocated
+during training and inference; and clinical efficacy metrics, computed with
+scikit-learn~\cite{pedregosa2011scikit}. For the latter, given the
+criticality of false negatives in healthcare and the class imbalance present
+in some of the evaluated datasets, macro-averaged metrics are prioritized
+over accuracy: Macro Recall (Sensitivity) is reported alongside Macro
+F1-score, Macro AUC-ROC (one-vs-rest), and overall Accuracy. To assess
+whether the observed differences in macro F1-score across strategies and
+across architectures were statistically significant rather than attributable
+to seed variance, a one-way analysis of variance (ANOVA) was performed for
+each dataset, followed by Welch's $t$-test~\cite{welch1947} pairwise
+post-hoc comparisons whenever the omnibus ANOVA indicated a significant
+effect ($p < 0.05$).
+

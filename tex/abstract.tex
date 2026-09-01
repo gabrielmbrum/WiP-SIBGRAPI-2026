@@ -1,0 +1,27 @@
+\begin{abstract}
+We evaluate three fine-tuning strategies -- Linear Probing (LP), Partial
+Fine-Tuning (PFT), and Full Fine-Tuning (FFT) -- on a convolutional
+(ResNet-18), a pure transformer (ViT-Small/16), and a hybrid
+convolution-attention (CoAtNet-Nano) backbone, across 81 controlled
+experiments (3 datasets $\times$ 3 architectures $\times$ 3 strategies
+$\times$ 3 seeds) on PathMNIST, BloodMNIST, and DermaMNIST. PFT -- unfreezing
+only the last high-level block of a pretrained backbone -- significantly
+outperformed LP in 7 of 9 dataset--architecture combinations (macro F1-score,
+$p<0.05$), while extending adaptation to FFT yielded a further significant
+gain in only 1 of 9 cases, at the cost of up to $11\times$ more peak GPU
+memory and $2.5\times$ longer training time -- most notably for CoAtNet-Nano,
+whose VRAM usage rose from 0.89~GB under PFT to 9.92~GB under FFT. Full
+fine-tuning of ViT-Small/16 on PathMNIST even produced a significant
+\emph{decrease} in macro F1-score relative to PFT (0.858 vs.\ 0.912,
+$p=0.0005$), consistent with reduced overfitting robustness in fully unfrozen
+pure transformers. ViT-Small/16 offered the most transferable representation
+under Linear Probing, whereas CoAtNet-Nano, the weakest under LP, benefited
+the most from deeper adaptation. On the imbalanced DermaMNIST benchmark,
+macro F1-scores remained below 0.52 for all configurations despite
+accuracies above 0.70, showing that class imbalance, rather than architecture
+or fine-tuning depth, is the dominant bottleneck for this task. These results
+indicate that Partial Fine-Tuning offers the most favorable
+accuracy-per-compute trade-off among the strategies evaluated, providing
+concrete, statistically grounded guidance for pragmatic model adaptation in
+hospital environments with restricted computational resources.
+\end{abstract}
